@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "enterToTranslate": true,
+  "previewBeforeSend": false,
+  "autoCaptureReplies": true,
+  "autoClipboardTranslate": true,
+  "displayMode": "bilingual",
+  "preserveCode": true,
+  "autoSplitSideChat": true,
+  "dockToClaude": true,
+  "alwaysOnTop": true,
+  "theme": "light",
+  "engine": "google",
+  "apiKey": "",
+  "apiBaseUrl": "",
+  "model": "",
+  "customPrompt": "",
+  "proxyUrl": ""
+}

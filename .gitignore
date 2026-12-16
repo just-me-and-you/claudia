@@ -1,0 +1,23 @@
+# User secrets & local runtime configuration (NEVER commit!)
+config.json
+*.log
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# PyInstaller / Packaging outputs
+build/
+dist/
+release/
+*.egg-info/
+
+# Local test captures & OS junk
+tests/preview_*.png
+.DS_Store
+Thumbs.db
+desktop.ini

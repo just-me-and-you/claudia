@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-mode="bilingual">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claudia</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Floating Liquid Glass Header Toolbar -->
+    <header class="glass-toolbar">
+      <div class="toolbar-row">
+        <div class="brand-group">
+          <button class="owl-avatar-btn" id="owlAvatarBtn" title="点击预览另一只猫头鹰（每日零点自动轮换）">
+            <img id="owlAvatarImg" src="../../icons/owl_book_64.png" alt="Claudia" />
+          </button>
+          <div class="brand-meta">
+            <span class="brand-title">Claudia</span>
+            <span class="status-pill">
+              <span class="status-dot" id="statusDot"></span>
+              <span id="statusText">正在连接官方 Claude...</span>
+            </span>
+          </div>
+          <button class="pill-btn accent-outline" id="launchClaudeBtn" style="display:none;">启动 Claude</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button class="icon-btn" id="themeBtn" title="切换浅色 / 深色外观">
+            <svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button class="pill-btn" id="settingsBtn" title="打开设置">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span id="engineBadge">Google</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-actions">
+          <button class="pill-btn active" id="enableBtn" title="总开关 (Alt+Shift+T)">
+            <span class="power-dot"></span>
+            <span id="enableLabel">已开启</span>
+          </button>
+
+          <div class="segmented" role="tablist" aria-label="显示模式">
+            <button class="seg-btn active" id="modeBilingualBtn" data-mode="bilingual">双语</button>
+            <button class="seg-btn" id="modeZhBtn" data-mode="zh-only">仅中文</button>
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <button class="pill-btn" id="sideToggleBtn" title="展开 / 收起侧边栏翻译">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            <span id="sideToggleLabel">侧栏</span>
+          </button>
+          <button class="icon-btn" id="dockBtn" title="自动吸附官方 Claude 右侧">
+            <svg viewBox="0 0 24 24"><path d="M4 7v6a8 8 0 0 0 16 0V7"/><path d="M4 7h4v6a4 4 0 0 0 8 0V7h4"/></svg>
+          </button>
+          <button class="icon-btn" id="topBtn" title="保持窗口置顶">
+            <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
+          </button>
+          <button class="icon-btn" id="clipBtn" title="立即翻译剪贴板 (Alt+Shift+C)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dual-Pane Split View -->
+    <main class="workspace" id="workspace">
+      <section class="pane active-pane" data-pane="main" id="paneMain">
+        <div class="pane-header">
+          <div class="pane-title-wrap">
+            <span class="pane-dot"></span>
+            <span>主聊天</span>
+          </div>
+          <div class="pane-tools">
+            <button class="ghost-btn" data-scan="main" title="抓取主聊天最新回复">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              抓取
+            </button>
+            <button class="ghost-btn" data-clear="main" title="清空主栏记录">清空</button>
+          </div>
+        </div>
+        <div class="feed" id="feedMain"></div>
+        <div class="composer-wrap">
+          <div class="composer-capsule">
+            <textarea class="composer-input" id="inputMain" rows="1" placeholder="输入中文，回车直发主聊天框..."></textarea>
+            <button class="send-circle-btn" data-send="main" title="翻译为英文并发送到主聊天框">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="pane-splitter hidden" id="paneSplitter" title="拖动调整双栏宽度"></div>
+
+      <section class="pane hidden" data-pane="side" id="paneSide">
+        <div class="pane-header">
+          <div class="pane-title-wrap">
+            <span class="pane-dot"></span>
+            <span>侧边栏聊天</span>
+          </div>
+          <div class="pane-tools">
+            <button class="ghost-btn" data-scan="side" title="抓取侧边栏最新回复">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              抓取
+            </button>
+            <button class="ghost-btn" data-clear="side" title="清空侧栏记录">清空</button>
+          </div>
+        </div>
+        <div class="feed" id="feedSide"></div>
+        <div class="composer-wrap">
+          <div class="composer-capsule">
+            <textarea class="composer-input" id="inputSide" rows="1" placeholder="输入中文，回车直发侧边栏..."></textarea>
+            <button class="send-circle-btn" data-send="side" title="翻译为英文并发送到侧边栏">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Subtle Status Footer -->
+    <footer class="footer-bar">
+      <span>官方窗口内按 <span class="kbd">Enter</span> 自动译英（含侧栏与划词注释）· <span class="kbd">Alt+T</span> 预览</span>
+      <span class="activity-badge" id="activityText"></span>
+    </footer>
+  </div>
+
+  <!-- macOS Sheet Settings Modal -->
+  <div class="sheet-backdrop" id="settingsBackdrop">
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-label="Claudia 设置">
+      <div class="sheet-header">
+        <h2 class="sheet-title">Claudia · 设置</h2>
+        <button class="icon-btn" id="closeSettingsBtn" title="关闭">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <div>
+          <div class="inset-group-title">交互与分栏</div>
+          <div class="inset-group">
+            <div class="inset-row">
+              <div class="inset-row-text">
+                <span class="inset-row-label">启用 Claudia 总开关</span>
+                <span class="inset-row-sub">暂停后恢复原生输入与显示，不发翻译请求</span>
+              </div>
+              <label class="apple-switch"><input type="checkbox" id="cfgEnabled" /><span class="apple-slider"></span></label>
+            </div>
+            <div class="inset-row">
+              <div class="inset-row-text">
+                <span class="inset-row-label">回车自动中译英提交</span>
+                <span class="inset-row-sub">涵盖主聊天框、侧边栏聊天与划词注释框</span>
+              </div>
+              <label class="apple-switch"><input type="checkbox" id="cfgEnterSend" /><span class="apple-slider"></span></label>
+            </div>
+            <div class="inset-row">
+              <div class="inset-row-text">
+                <span class="inset-row-label">发送前先预览英文</span>
+                <span class="inset-row-sub">第一次按 Enter 仅翻译预览，确认后再按一次发送</span>
+              </div>
+              <label class="apple-switch"><input type="checkbox" id="cfgPreview" /><span class="apple-slider"></span></label>
+            </div>
+            <div class="inset-row">
+              <div class="inset-row-text">
+                <span class="inset-row-label">侧边栏自动联动双栏</span>
+                <span class="inset-row-sub">官方打开侧边栏聊天时自动展开独立翻译分栏</span>
+              </div>
+              <label class="apple-switch"><input type="checkbox" id="cfgAutoSplit" /><span class="apple-slider"></span></label>
+            </div>
+            <div class="inset-row">
+              <div class="inset-row-text">
+                <span class="inset-row-label">自动抓取 Claude 回复</span>
+                <span class="inset-row-sub">免手动复制，输出稳定后自动在对应分栏翻译</span>
+              </div>
+              <label class="apple-switch"><input type="checkbox" id="cfgAutoReply" /><span class="apple-slider"></span></label>
+            </div>
+            <div class="inset-row">
+              <div class="inset-row-text">
+                <span class="inset-row-label">监听内置「复制」按钮</span>
+                <span class="inset-row-sub">点官方回复复制时渲染完整 Markdown 与代码卡片</span>
+              </div>
+              <label class="apple-switch"><input type="checkbox" id="cfgAutoClip" /><span class="apple-slider"></span></label>
+            </div>
+            <div class="inset-row">
+              <div class="inset-row-text">
+                <span class="inset-row-label">保护代码块、引用与链接</span>
+                <span class="inset-row-sub">保持代码缩进、行内代码与 Excerpt 引用完整</span>
+              </div>
+              <label class="apple-switch"><input type="checkbox" id="cfgPreserveCode" /><span class="apple-slider"></span></label>
+            </div>
+            <div class="inset-row">
+              <div class="inset-row-text">
+                <span class="inset-row-label">自动吸附在官方 Claude 右侧</span>
+              </div>
+              <label class="apple-switch"><input type="checkbox" id="cfgDock" /><span class="apple-slider"></span></label>
+            </div>
+            <div class="inset-row">
+              <div class="inset-row-text">
+                <span class="inset-row-label">窗口保持置顶</span>
+              </div>
+              <label class="apple-switch"><input type="checkbox" id="cfgTop" /><span class="apple-slider"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="inset-group-title">翻译引擎</div>
+          <div class="inset-group">
+            <div class="inset-field">
+              <label class="field-label" for="cfgEngine">选择引擎</label>
+              <select class="apple-select" id="cfgEngine">
+                <option value="google">Google 免费翻译（默认免配置）</option>
+                <option value="deepseek">DeepSeek API（高性价比推荐）</option>
+                <option value="openai">OpenAI API</option>
+                <option value="gemini">Google Gemini API</option>
+                <option value="deepl">DeepL API（Free / Pro）</option>
+                <option value="custom">自定义 OpenAI 兼容 API（硅基流动/OpenRouter/Ollama等）</option>
+              </select>
+            </div>
+            <div class="inset-field" id="fieldApiKey">
+              <label class="field-label" for="cfgApiKey">API Key</label>
+              <div class="input-row">
+                <input class="apple-input" type="password" id="cfgApiKey" placeholder="输入对应服务的 API Key" />
+                <button class="btn-secondary" type="button" id="toggleKeyBtn">显示</button>
+              </div>
+            </div>
+            <div class="inset-field" id="fieldBaseUrl">
+              <label class="field-label" for="cfgBaseUrl">API Base URL（留空使用官方默认）</label>
+              <input class="apple-input" type="text" id="cfgBaseUrl" />
+            </div>
+            <div class="inset-field" id="fieldModel">
+              <label class="field-label" for="cfgModel">模型名称（Model）</label>
+              <input class="apple-input" type="text" id="cfgModel" />
+            </div>
+            <div class="inset-field" id="fieldPrompt">
+              <label class="field-label" for="cfgPrompt">自定义翻译提示词（可选）</label>
+              <textarea class="apple-textarea" id="cfgPrompt" placeholder="例如：保留常见编程术语英文原词"></textarea>
+            </div>
+            <div class="inset-field">
+              <label class="field-label" for="cfgProxy">HTTP 代理覆盖（留空自动读取 Windows 系统代理）</label>
+              <input class="apple-input" type="text" id="cfgProxy" placeholder="例如 http://127.0.0.1:7890" />
+            </div>
+            <div class="inset-field">
+              <div>
+                <button class="btn-secondary" type="button" id="testEngineBtn">测试当前引擎连接</button>
+              </div>
+              <div class="test-banner" id="testBanner"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button class="btn-secondary" type="button" id="cancelSettingsBtn">取消</button>
+        <button class="btn-primary" type="button" id="saveSettingsBtn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
